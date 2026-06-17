@@ -1,5 +1,13 @@
 # Layer Contract
 
+## Traversal Contract
+
+Abstraction depth is job-dependent. Use Approach, Plan, and Task as default checkpoints, then add named sublayers only when they help the user review the work at the right level, such as architecture, design, testing, data, operations, or migration.
+
+Each active layer must produce a review artifact hypothesis before descending or asking for approval. The hypothesis names the supplementary documents or evidence that would help the user judge sufficiency: diagrams, flows, matrices, examples, contracts, logs, prototypes, or command evidence. Create the artifact when it is cheap and useful; otherwise explain why the layer is still sufficient without it.
+
+Late discoveries may force upward traversal. When lower-layer evidence breaks a higher-layer boundary, stop local expansion, record the discovery, return to the owning higher layer, revise its decision or scope, then update affected lower layers.
+
 ## Approach
 
 Approach owns the top-level intent, abstraction boundaries, decision hierarchy, invariants, vocabulary, non-goals, and success conditions. It decides what kind of thinking is valid for the system.
@@ -10,6 +18,7 @@ Required artifacts:
 - Layer contract.
 - Decision hierarchy.
 - Reference policy.
+- Review artifact hypothesis for user confirmation.
 - Plan-readiness gate.
 
 Allowed references: peer Approach docs, external principles, and project-wide constraints.
@@ -26,6 +35,7 @@ Required artifacts:
 - Decomposition map.
 - Handoff contract for Task-bound units.
 - Verification strategy.
+- Review artifact map for the planned work.
 - Escalation log.
 
 Allowed references: Approach docs as authority, peer Plan docs for coordination, code/docs as feasibility evidence, and Task artifacts only as execution feedback after Task work exists.
@@ -43,6 +53,7 @@ Required artifacts:
 - RED artifact.
 - Execution notes.
 - Verification evidence.
+- Review evidence that confirms the bounded unit is complete.
 - Wrap-up announcement.
 
 Allowed references: owning Plan doc, Approach constraints, peer Task docs for dependency/interface facts, source code, tests, logs, and generated evidence.
