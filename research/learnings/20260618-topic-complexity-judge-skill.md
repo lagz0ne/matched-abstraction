@@ -32,3 +32,5 @@ Final deterministic benchmark:
 ## Reusable Lesson
 
 Complexity should follow practical software risk and artifact-control needs, not document count. A small change with bizarre artifacts should stay low complexity and score poorly. A high-risk practical topic should earn high complexity only when the artifact contract names answerable, team-used outputs and completion controls.
+
+Growth-run complexity should move slowly. Each stage should introduce one primary pressure, say why that pressure is next, preserve prior invariants, and explicitly defer tempting adjacent pressures. The TODO app run became stronger after splitting "realtime + multi-user + production" into smaller steps: same-user sync, reconnect/replay, user ownership, shared membership, concurrent edits, per-user theming, migration/refactor, observability, then rollout/recovery.
