@@ -4,3 +4,4 @@ warehouse-inventory-system	core	medium	truth-state;quantity-math;manual-adjustme
 subscription-entitlements-billing	stress	high	money;entitlements;rule-precedence;external-reconciliation;chargebacks	Adversarial money and entitlement topic with lagging external billing truth.
 home-health-care-scheduling	stress	high	role-authority;privacy;eligibility;offline-mobile;manual-correction	Human operations topic with credential, privacy, safety, and audit constraints.
 municipal-emergency-dispatch	stress	high	life-safety;multi-agency;unreliable-events;role-escalation;failover	High-pressure operations topic with conflicting external signals and recovery needs.
+todo-web-app-complexity-growth	stress	high	incremental-growth;realtime-sync;multi-user;frontend-state;migrations;observability	Growth-run topic measuring adjacent complexity increments from TODO CRUD to collaborative production readiness.
