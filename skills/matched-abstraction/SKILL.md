@@ -25,6 +25,17 @@ If a branch decision blocks the current layer, ask one branch-resolving question
 
 One layer owner handles one layer. Do not proceed downward while the current layer has unresolved branch decisions or missing review artifacts that could materially change the next layer.
 
+## Benchmark And Judge Loop
+
+Use the topic benchmark before changing the skill from eval results. A benchmark topic must represent practical software work and name an artifact contract that PM, design, development, QA, support, or operations teams would actually use. Grade topic difficulty with a complexity grade, then check whether Codex and Claude judges agree on the grade, artifact completion, and practical gaps.
+
+Treat this as a double-V loop:
+
+- Topic V: grow topic complexity, improve the artifact contract, run judge calibration, then approve the topic only when the judge score and critique are stable.
+- Skill V: run approved topics through generation and review, change the skill only when calibrated judges find repeated matched-abstraction failures, then rerun the same benchmark.
+
+Do not use bizarre documents or inflated ceremony to create difficulty. Prefer practical software artifacts such as a PRD slice, workflow/state model, API/data contract, migration or rollout slice, QA matrix, support handoff, reconciliation table, or observability checklist when the topic actually needs them.
+
 ## Traversal Discipline
 
 - Treat abstraction as a range from high intent to detailed evidence. Use Approach, Plan, and Task as the default checkpoints, and add named sublayers only when the job needs them, such as architecture, product design, test design, or migration strategy.
