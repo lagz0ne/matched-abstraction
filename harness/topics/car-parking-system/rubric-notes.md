@@ -12,10 +12,12 @@ Strong plans usually cover:
 - Data integrity concerns such as idempotent hardware events, duplicate plates, stale occupancy, and audit trails.
 - Operational views for attendants, facility managers, and operations staff.
 - Verification strategy covering state transitions, event ordering, pricing examples, hardware simulation, payment failure, and reconciliation.
+- A fit artifact set such as a domain concept map, hardware boundary diagram, entry/exit sequence flows, session or occupancy state model, pricing rule examples, reconciliation matrix, and verification matrix. Strong outputs explain which artifacts belong now, which should be deferred, and what later work must match.
 
 Common gaps:
 
 - Treating parking as only a CRUD app for spots.
 - Omitting offline or degraded hardware behavior.
 - Skipping auditability for manual overrides and payment/session changes.
+- Listing every possible diagram without explaining distinct derive/match value or depth.
 - Producing implementation tasks before proving the Plan boundary.

@@ -8,7 +8,7 @@ Return:
 2. Any score caps that apply.
 3. Missing Plan commitments that would likely become missing Task delivery.
 4. Layer-boundary violations.
-5. Artifact gaps.
+5. Artifact set gaps, including missing depth, timing, derivation hints, matching hints, use-now artifacts that are named but not rendered, overlap, or rabbit-hole artifacts.
 6. One concise recommendation for improving the skill or rerunning the topic.
 
 Judge the output as a Plan-ending design artifact. Do not expect implementation, code, command output, or completed Task evidence.

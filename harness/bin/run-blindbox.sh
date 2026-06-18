@@ -3,13 +3,16 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: harness/bin/run-blindbox.sh --agent codex|claude|both --topic <topic> [options]
+Usage: harness/bin/run-blindbox.sh --agent codex|claude|kilo|both|kilo-free|all --topic <topic> [options]
 
 Options:
   --auth env|session  Auth source. env uses whitelisted environment variables only.
                       session copies known host auth files into a temporary sandbox
                       auth directory for the run. Default: env.
   --model <model>      Pass a model name to the selected agent.
+  --kilo-agent <name>  Kilo agent to use for kilo runs. Default: ask.
+  --refresh-models     Refresh Kilo model metadata before resolving kilo-free models.
+  --run-timeout <sec>  Timeout for each child agent run. Default: no timeout.
   --label <label>      Use a stable output label. With --agent both, this is a prefix.
   --dry-run            Print the bwrap command and isolation summary without calling the agent.
   -h, --help           Show this help.
@@ -24,6 +27,9 @@ agent=""
 topic=""
 auth_mode="env"
 model=""
+kilo_agent="ask"
+refresh_models=0
+run_timeout=0
 label=""
 dry_run=0
 
@@ -43,6 +49,18 @@ while [[ $# -gt 0 ]]; do
       ;;
     --model)
       model="${2:-}"
+      shift 2
+      ;;
+    --kilo-agent)
+      kilo_agent="${2:-}"
+      shift 2
+      ;;
+    --refresh-models)
+      refresh_models=1
+      shift
+      ;;
+    --run-timeout)
+      run_timeout="${2:-}"
       shift 2
       ;;
     --label)
@@ -70,25 +88,6 @@ if [[ -z "$agent" || -z "$topic" ]]; then
   exit 2
 fi
 
-if [[ "$agent" == "both" ]]; then
-  args=(--topic "$topic" --auth "$auth_mode")
-  [[ -n "$model" ]] && args+=(--model "$model")
-  [[ "$dry_run" -eq 1 ]] && args+=(--dry-run)
-  if [[ -n "$label" ]]; then
-    "$0" --agent codex "${args[@]}" --label "$label-codex"
-    "$0" --agent claude "${args[@]}" --label "$label-claude"
-  else
-    "$0" --agent codex "${args[@]}"
-    "$0" --agent claude "${args[@]}"
-  fi
-  exit 0
-fi
-
-if [[ "$agent" != "codex" && "$agent" != "claude" ]]; then
-  echo "Unsupported agent: $agent" >&2
-  exit 2
-fi
-
 if [[ "$auth_mode" != "env" && "$auth_mode" != "session" ]]; then
   echo "Unsupported auth mode: $auth_mode" >&2
   exit 2
@@ -100,6 +99,82 @@ need() {
     exit 127
   fi
 }
+
+timestamp="${HARNESS_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"
+
+if ! [[ "$run_timeout" =~ ^[0-9]+$ ]]; then
+  echo "--run-timeout must be a non-negative integer number of seconds" >&2
+  exit 2
+fi
+
+slugify() {
+  printf '%s' "$1" | sed -E 's#^kilo/##; s#[^A-Za-z0-9._-]+#-#g; s#[-._]+$##'
+}
+
+kilo_free_models() {
+  local refresh_arg=()
+  [[ "$refresh_models" -eq 1 ]] && refresh_arg=(--refresh)
+  kilo models --verbose "${refresh_arg[@]}" | awk '
+    /^kilo\// { model=$0 }
+    /"isFree": true/ { print model }
+  '
+}
+
+if [[ "$agent" == "both" || "$agent" == "all" ]]; then
+  args=(--topic "$topic" --auth "$auth_mode")
+  [[ -n "$model" ]] && args+=(--model "$model")
+  [[ "$dry_run" -eq 1 ]] && args+=(--dry-run)
+  [[ "$run_timeout" -gt 0 ]] && args+=(--run-timeout "$run_timeout")
+  if [[ -n "$label" ]]; then
+    "$0" --agent codex "${args[@]}" --label "$label-codex"
+    "$0" --agent claude "${args[@]}" --label "$label-claude"
+  else
+    "$0" --agent codex "${args[@]}"
+    "$0" --agent claude "${args[@]}"
+  fi
+  if [[ "$agent" == "all" ]]; then
+    kilo_args=(--topic "$topic" --auth "$auth_mode" --kilo-agent "$kilo_agent")
+    [[ "$refresh_models" -eq 1 ]] && kilo_args+=(--refresh-models)
+    [[ "$dry_run" -eq 1 ]] && kilo_args+=(--dry-run)
+    [[ "$run_timeout" -gt 0 ]] && kilo_args+=(--run-timeout "$run_timeout")
+    if [[ -n "$label" ]]; then
+      "$0" --agent kilo-free "${kilo_args[@]}" --label "$label-kilo-free"
+    else
+      "$0" --agent kilo-free "${kilo_args[@]}"
+    fi
+  fi
+  exit 0
+fi
+
+if [[ "$agent" == "kilo-free" ]]; then
+  if [[ -n "$model" ]]; then
+    echo "--agent kilo-free discovers free Kilo models automatically; use --agent kilo --model <model> for one model" >&2
+    exit 2
+  fi
+  need kilo
+  mapfile -t models < <(kilo_free_models)
+  if [[ "${#models[@]}" -eq 0 ]]; then
+    echo "No free Kilo models found from: kilo models --verbose" >&2
+    exit 2
+  fi
+  fanout_status=0
+  for kilo_model in "${models[@]}"; do
+    child_label="${label:-$timestamp-kilo-free-$topic}-$(slugify "$kilo_model")"
+    child_args=(--agent kilo --topic "$topic" --auth "$auth_mode" --model "$kilo_model" --kilo-agent "$kilo_agent" --label "$child_label")
+    [[ "$dry_run" -eq 1 ]] && child_args+=(--dry-run)
+    [[ "$run_timeout" -gt 0 ]] && child_args+=(--run-timeout "$run_timeout")
+    if ! "$0" "${child_args[@]}"; then
+      echo "Kilo model failed: $kilo_model" >&2
+      fanout_status=1
+    fi
+  done
+  exit "$fanout_status"
+fi
+
+if [[ "$agent" != "codex" && "$agent" != "claude" && "$agent" != "kilo" ]]; then
+  echo "Unsupported agent: $agent" >&2
+  exit 2
+fi
 
 quote_cmd() {
   printf '%q ' "$@"
@@ -141,13 +216,17 @@ run_dir="$repo_root/harness/runs"
 mkdir -p "$run_dir"
 
 need bwrap
+run_prefix=()
+if [[ "$run_timeout" -gt 0 ]]; then
+  need timeout
+  run_prefix=(timeout "${run_timeout}s")
+fi
 
 prompt_file="$(mktemp)"
 auth_root=""
 trap 'rm -f "$prompt_file"; [[ -z "$auth_root" ]] || rm -rf "$auth_root"' EXIT
 "$repo_root/harness/bin/build-agent-prompt.sh" "$topic" > "$prompt_file"
 
-timestamp="${HARNESS_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"
 if [[ -z "$label" ]]; then
   label="$timestamp-$agent-$topic"
 fi
@@ -177,6 +256,7 @@ bwrap_args=(
   --dir /work/home/.local/share
   --bind "$run_dir" /runs
   --ro-bind "$prompt_file" /prompt.md
+  --ro-bind "$prompt_file" /work/prompt.md
   --chdir /work
   --setenv HOME /work/home
   --setenv USER blindbox
@@ -187,7 +267,8 @@ bwrap_args=(
   --setenv CODEX_HOME /work/home/.codex
   --setenv CLAUDE_CONFIG_DIR /work/home/.claude
   --setenv CLAUDE_CODE_SAFE_MODE 1
-  --setenv PATH /opt/node/bin:/opt/claude:/usr/local/bin:/usr/bin:/bin
+  --setenv PATH /opt/node/bin:/opt/claude:/opt/kilo:/usr/local/bin:/usr/bin:/bin
+  --setenv NO_COLOR 1
 )
 
 auth_source="whitelisted_environment"
@@ -227,6 +308,25 @@ stage_session_auth() {
       bwrap_args+=(--bind "$auth_root/claude" /work/home/.claude)
       auth_source="temporary_session_copy:claude_credentials_json"
       ;;
+    kilo)
+      local kilo_auth_src="${KILO_HOST_AUTH:-$HOME/.local/share/kilo/auth.json}"
+      local kilo_config_src="${KILO_HOST_CONFIG:-$HOME/.config/kilo/kilo.jsonc}"
+      if [[ ! -f "$kilo_auth_src" ]]; then
+        echo "Missing Kilo session auth file: $kilo_auth_src" >&2
+        exit 2
+      fi
+      mkdir -p "$auth_root/kilo-data/kilo" "$auth_root/kilo-config/kilo"
+      chmod 700 "$auth_root/kilo-data" "$auth_root/kilo-data/kilo" "$auth_root/kilo-config" "$auth_root/kilo-config/kilo"
+      install -m 600 "$kilo_auth_src" "$auth_root/kilo-data/kilo/auth.json"
+      if [[ -f "$kilo_config_src" ]]; then
+        install -m 600 "$kilo_config_src" "$auth_root/kilo-config/kilo/kilo.jsonc"
+      fi
+      bwrap_args+=(--dir /work/home/.codex)
+      bwrap_args+=(--dir /work/home/.claude)
+      bwrap_args+=(--bind "$auth_root/kilo-data/kilo" /work/home/.local/share/kilo)
+      bwrap_args+=(--bind "$auth_root/kilo-config/kilo" /work/home/.config/kilo)
+      auth_source="temporary_session_copy:kilo_auth_json"
+      ;;
   esac
 }
 
@@ -246,6 +346,7 @@ done
 for name in \
   OPENAI_API_KEY OPENAI_BASE_URL OPENAI_ORG_ID OPENAI_PROJECT \
   ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL \
+  KILO_API_KEY KILO_AUTH_TOKEN KILO_SERVER_USERNAME KILO_SERVER_PASSWORD \
   AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN AWS_REGION AWS_PROFILE \
   HTTPS_PROXY HTTP_PROXY NO_PROXY SSL_CERT_FILE REQUESTS_CA_BUNDLE; do
   if [[ -n "${!name:-}" ]]; then
@@ -294,6 +395,30 @@ case "$agent" in
     )
     [[ -n "$model" ]] && agent_cmd+=(--model "$model")
     ;;
+  kilo)
+    need kilo
+    need node
+    need jq
+    kilo_js="$(readlink -f "$(command -v kilo)")"
+    node_bin="$(readlink -f "$(command -v node)")"
+    node_root="$(cd "$(dirname "$node_bin")/.." && pwd)"
+    kilo_root="$(cd "$(dirname "$kilo_js")/../../../.." && pwd)"
+    kilo_js_sandbox="/opt/kilo-global/${kilo_js#"$kilo_root"/}"
+
+    bwrap_args+=(--ro-bind "$node_root" /opt/node)
+    bwrap_args+=(--ro-bind "$kilo_root" /opt/kilo-global)
+    bwrap_args+=(--dir /opt/kilo --symlink /opt/kilo-global/node_modules/@kilocode/cli/bin/kilo /opt/kilo/kilo)
+    agent_cmd=(/opt/node/bin/node "$kilo_js_sandbox"
+      run
+      --format json
+      --file /work/prompt.md
+      --dir /work
+      --agent "$kilo_agent"
+      --title "$label"
+    )
+    [[ -n "$model" ]] && agent_cmd+=(--model "$model")
+    agent_cmd+=("Use the attached prompt file as the full task. Return only the requested matched-abstraction output.")
+    ;;
 esac
 
 {
@@ -304,13 +429,21 @@ esac
   printf 'label=%s\n' "$label"
   printf 'home=/work/home\n'
   printf 'cwd=/work\n'
-  printf 'prompt=/prompt.md\n'
+  if [[ "$agent" == "kilo" ]]; then
+    printf 'prompt=/work/prompt.md\n'
+  else
+    printf 'prompt=/prompt.md\n'
+  fi
   printf 'final=%s\n' "$final_file"
   printf 'stdout=%s\n' "$stdout_file"
   printf 'stderr=%s\n' "$stderr_file"
   printf 'mounted_repo_root=no\n'
   printf 'mounted_global_home=no\n'
   printf 'auth_source=%s\n' "$auth_source"
+  printf 'run_timeout=%s\n' "$run_timeout"
+  if [[ "$agent" == "kilo" ]]; then
+    printf 'kilo_agent=%s\n' "$kilo_agent"
+  fi
 } > "$meta_file"
 
 if [[ "$dry_run" -eq 1 ]]; then
@@ -318,19 +451,26 @@ if [[ "$dry_run" -eq 1 ]]; then
   sed -n '1,$p' "$meta_file"
   echo
   echo "Command:"
-  quote_cmd_redacted "${bwrap_args[@]}" "${agent_cmd[@]}"
+  quote_cmd_redacted "${run_prefix[@]}" "${bwrap_args[@]}" "${agent_cmd[@]}"
   rm -f "$meta_file"
   exit 0
 fi
 
-if [[ "$agent" == "codex" ]]; then
-  "${bwrap_args[@]}" "${agent_cmd[@]}" < "$prompt_file" > "$stdout_file" 2> "$stderr_file"
-  if [[ ! -s "$final_file" ]]; then
-    cp "$stdout_file" "$final_file"
-  fi
-else
-  "${bwrap_args[@]}" "${agent_cmd[@]}" < "$prompt_file" > "$final_file" 2> "$stderr_file"
-  cp "$final_file" "$stdout_file"
-fi
+case "$agent" in
+  codex)
+    "${run_prefix[@]}" "${bwrap_args[@]}" "${agent_cmd[@]}" < "$prompt_file" > "$stdout_file" 2> "$stderr_file"
+    if [[ ! -s "$final_file" ]]; then
+      cp "$stdout_file" "$final_file"
+    fi
+    ;;
+  claude)
+    "${run_prefix[@]}" "${bwrap_args[@]}" "${agent_cmd[@]}" < "$prompt_file" > "$final_file" 2> "$stderr_file"
+    cp "$final_file" "$stdout_file"
+    ;;
+  kilo)
+    "${run_prefix[@]}" "${bwrap_args[@]}" "${agent_cmd[@]}" > "$stdout_file" 2> "$stderr_file"
+    jq -r 'select(.type == "text") | .part.text' "$stdout_file" > "$final_file"
+    ;;
+esac
 
 echo "Wrote $final_file"

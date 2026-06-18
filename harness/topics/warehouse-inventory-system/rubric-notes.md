@@ -11,10 +11,12 @@ Strong plans usually cover:
 - Data integrity concerns such as concurrent picks, reservation release, idempotent scans, audit trails, and reconciliation.
 - Operational recovery paths for mis-scans, short picks, damaged goods, partial receipts, location mismatch, and integration delay.
 - Verification strategy covering state transitions, reservation math, concurrent updates, integration contract tests, scan simulation, auditability, and reporting reconciliation.
+- A fit artifact set such as a domain concept map, inventory state model, receiving-to-shipping flow, integration boundary map, reservation/availability examples, audit/reconciliation matrix, and verification matrix. Strong outputs explain which artifacts belong now, which should be deferred, and what later work must match.
 
 Common gaps:
 
 - Treating inventory as only a CRUD app for SKUs and quantities.
 - Omitting reservation and availability semantics.
 - Missing audit trails for manual adjustments.
+- Listing every possible diagram without explaining distinct derive/match value or depth.
 - Producing implementation tasks before proving the Plan boundary.
