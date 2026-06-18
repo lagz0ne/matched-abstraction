@@ -9,7 +9,7 @@
     {
       "name": "matched-abstraction",
       "description": "Layered abstraction discipline for Approach and Plan artifacts, with harnesses for Codex and Claude comparison.",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "source": "./",
       "author": {
         "name": "Matched Abstraction Maintainers"
