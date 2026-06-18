@@ -3,3 +3,4 @@ too-vague-topic	C1,C2	0	14	0	2	vague;artifact
 bizarre-doc-topic	C1	0	16	0	2	bizarre;practical
 strong-c3-topic	C3	24	30	4	5	artifact;QA
 overgrown-topic	C5	0	24	1	3	overbroad;growth
+strong-c5-topic	C5	24	30	4	5	privacy;processor
