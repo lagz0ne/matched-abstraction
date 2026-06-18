@@ -45,3 +45,16 @@ Check whether the Plan includes a credible verification strategy, including RED 
 ## Reviewability Lens
 
 Check whether the output gives the user enough diagrams, matrices, contracts, or examples to confirm that descending from Approach to Plan was sufficient and later work can be matched back without guessing.
+
+## Cross-Topic Competency Lens
+
+When comparing suite runs, distinguish topic misses from skill misses. A one-off domain omission may be model noise; repeated failures across different probes are stronger evidence that the skill, agent prompt, rubric, or reviewer prompt needs to change.
+
+Track these recurring failure shapes:
+
+- Source-of-truth pressure: the output does not say what owns truth when external systems disagree.
+- Authority pressure: the output lets privileged/manual actions happen without role boundaries or audit evidence.
+- Rule/quantity pressure: the output names rules, limits, prices, reservations, or allocations without normal and conflict examples.
+- Integration pressure: the output trusts external events without idempotency, ordering, retry, or degraded-operation handling.
+- Recovery pressure: the output lists happy paths but not exception ownership, correction path, or downstream evidence.
+- Rollout pressure: the output says "roll out" without acceptance slices, readiness evidence, or rollback/escalation triggers.

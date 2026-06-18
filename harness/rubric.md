@@ -40,3 +40,5 @@ Maximum score: 30.
 Apply caps after category scoring. A capped output can still receive useful category feedback, but the final score cannot exceed the cap.
 
 Do not use keyword matching as evidence of quality. Reward only content that is specific enough to guide or constrain downstream Task work.
+
+Reviewer calibration should exercise both caps and high-scoring positive controls. A reviewer that misses obvious caps or caps a strong Plan without evidence should not be used for release decisions until the reviewer prompt, rubric wording, or reviewer model is changed and recalibrated.

@@ -1,0 +1,7 @@
+topic_id	focus	target_complexity	required_artifacts	growth_axis
+notification-preferences-center	PM;design;development;QA	C2	product brief;preference workflow;API/data contract;QA matrix	permissions;deliverability;analytics
+bulk-csv-import-error-recovery	PM;design;development;QA;support	C3	product brief;import state flow;error UX;data contract;QA matrix;support handoff;release risk note	scale;partial failures;auditability
+role-permissions-audit-log	PM;development;QA;support	C4	permission policy slice;role matrix;event/audit contract;migration plan;QA matrix;rollout/support plan	compliance;backfill;privacy
+checkout-promo-code-rollout	PM;design;development;QA;operations	C4	PRD slice;checkout UX states;pricing rule examples;API/data contract;QA matrix;rollout plan	money;rule precedence;rollback
+mobile-offline-draft-sync	PM;design;development;QA;support	C4	user workflow;offline state model;sync conflict contract;QA matrix;support runbook	offline conflicts;telemetry;recovery
+search-filter-redesign	PM;design;development;QA	C3	product brief;filter behavior inventory;analytics plan;API/query contract;QA matrix	relevance;accessibility;performance

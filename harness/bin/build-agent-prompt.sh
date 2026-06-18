@@ -27,7 +27,8 @@ topic_prompt="$repo_root/harness/topics/$topic/prompt.md"
 if [[ ! -f "$topic_prompt" ]]; then
   echo "Unknown topic: $topic" >&2
   echo "Available topics:" >&2
-  find "$repo_root/harness/topics" -mindepth 1 -maxdepth 1 -type d -printf '  %f\n' | sort >&2
+  "$repo_root/harness/bin/list-topics.sh" --names-only 2>/dev/null | sed 's/^/  /' >&2 || \
+    find "$repo_root/harness/topics" -mindepth 1 -maxdepth 1 -type d -printf '  %f\n' | sort >&2
   exit 2
 fi
 

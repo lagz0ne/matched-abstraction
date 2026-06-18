@@ -3,9 +3,11 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: harness/bin/run-blindbox.sh --agent codex|claude|kilo|both|kilo-free|all --topic <topic> [options]
+Usage: harness/bin/run-blindbox.sh --agent codex|claude|kilo|both|kilo-free|all --topic <topic>|--suite <suite> [options]
 
 Options:
+  --suite core|stress|all
+                      Run the selected agent across every topic in a suite.
   --auth env|session  Auth source. env uses whitelisted environment variables only.
                       session copies known host auth files into a temporary sandbox
                       auth directory for the run. Default: env.
@@ -25,6 +27,7 @@ USAGE
 
 agent=""
 topic=""
+suite=""
 auth_mode="env"
 model=""
 kilo_agent="ask"
@@ -41,6 +44,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --topic)
       topic="${2:-}"
+      shift 2
+      ;;
+    --suite)
+      suite="${2:-}"
       shift 2
       ;;
     --auth)
@@ -83,8 +90,13 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$agent" || -z "$topic" ]]; then
+if [[ -z "$agent" || ( -z "$topic" && -z "$suite" ) ]]; then
   usage >&2
+  exit 2
+fi
+
+if [[ -n "$topic" && -n "$suite" ]]; then
+  echo "Use either --topic or --suite, not both" >&2
   exit 2
 fi
 
@@ -100,11 +112,38 @@ need() {
   fi
 }
 
+repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 timestamp="${HARNESS_RUN_ID:-$(date -u +%Y%m%dT%H%M%SZ)}"
 
 if ! [[ "$run_timeout" =~ ^[0-9]+$ ]]; then
   echo "--run-timeout must be a non-negative integer number of seconds" >&2
   exit 2
+fi
+
+if [[ -n "$suite" ]]; then
+  mapfile -t suite_topics < <("$repo_root/harness/bin/list-topics.sh" --suite "$suite" --names-only --validate)
+  if [[ "${#suite_topics[@]}" -eq 0 ]]; then
+    echo "No topics found for suite: $suite" >&2
+    exit 2
+  fi
+
+  suite_status=0
+  for suite_topic in "${suite_topics[@]}"; do
+    child_args=(--agent "$agent" --topic "$suite_topic" --auth "$auth_mode")
+    [[ -n "$model" ]] && child_args+=(--model "$model")
+    [[ "$refresh_models" -eq 1 ]] && child_args+=(--refresh-models)
+    [[ "$dry_run" -eq 1 ]] && child_args+=(--dry-run)
+    [[ "$run_timeout" -gt 0 ]] && child_args+=(--run-timeout "$run_timeout")
+    [[ "$kilo_agent" != "ask" ]] && child_args+=(--kilo-agent "$kilo_agent")
+    if [[ -n "$label" ]]; then
+      child_args+=(--label "$label-$suite_topic")
+    fi
+    if ! "$0" "${child_args[@]}"; then
+      echo "Suite topic failed: $suite_topic" >&2
+      suite_status=1
+    fi
+  done
+  exit "$suite_status"
 fi
 
 slugify() {
@@ -211,7 +250,6 @@ quote_cmd_redacted() {
   printf '\n'
 }
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 run_dir="$repo_root/harness/runs"
 mkdir -p "$run_dir"
 

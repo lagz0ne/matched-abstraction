@@ -11,7 +11,40 @@ The default model set should stay small. Prefer current Kilo frontier/open-weigh
 
 Avoid broad free-model sweeps unless specifically requested. Do not include OpenAI or Anthropic generation models in the default comparison set.
 
+## Benchmark Topics
+
+Use topic benchmarking before feeding new subjects into skill improvement. This is the first side of the double-V loop: topic seed -> practical artifact contract -> Codex/Claude topic-judge score -> topic revision. Only after the topic and judge are stable should the topic be used for generated-output reviews and skill changes.
+
+List practical software-development benchmark topics:
+
+```bash
+harness/bin/list-benchmark-topics.sh --validate
+```
+
+Judge a benchmark topic with Codex and Claude:
+
+```bash
+harness/bin/judge-topic.sh --topic bulk-csv-import-error-recovery --judge codex --label topic-bulk-csv-codex
+harness/bin/judge-topic.sh --topic bulk-csv-import-error-recovery --judge claude --label topic-bulk-csv-claude
+```
+
+Calibrate topic judges before trusting their feedback:
+
+```bash
+harness/bin/judge-topic-calibration.sh --judge codex
+harness/bin/judge-topic-calibration.sh --judge claude
+```
+
+Topic judges emit `TOPIC_JUDGE_RESULT` with complexity grade, total score, artifact-contract score, confidence, and primary gap. Use the calibration pass rate as the measurable judge-quality score. For approved benchmark topics, Codex and Claude should usually agree within one complexity grade and six total-score points, or the disagreement should be adjudicated before the topic feeds skill improvement.
+
 ## Generate
+
+List and validate the eval topic suite first:
+
+```bash
+harness/bin/list-topics.sh --validate
+harness/bin/list-topics.sh --suite stress
+```
 
 Prefer the blindbox runner so the agent sees only the prompt packet and an empty home:
 
@@ -20,6 +53,13 @@ harness/bin/run-blindbox.sh --agent kilo --topic car-parking-system --auth sessi
 harness/bin/run-blindbox.sh --agent kilo --topic car-parking-system --auth session --model kilo/z-ai/glm-5.2 --label eval-car-glm
 harness/bin/run-blindbox.sh --agent kilo --topic car-parking-system --auth session --model kilo/qwen/qwen3.7-max --label eval-car-qwen
 harness/bin/run-blindbox.sh --agent kilo --topic car-parking-system --auth session --model kilo/deepseek/deepseek-v4-pro --label eval-car-deepseek
+```
+
+Use suites when changing the skill, rubric, reviewer prompt, or topic notes:
+
+```bash
+harness/bin/run-blindbox.sh --agent kilo --suite core --auth session --model kilo/z-ai/glm-5.2 --label eval-core-glm
+harness/bin/run-blindbox.sh --agent kilo --suite stress --auth session --model kilo/z-ai/glm-5.2 --label eval-stress-glm
 ```
 
 The runner uses `bwrap`, does not mount the repository root, and sets `HOME`, `CODEX_HOME`, Claude config paths, and Kilo data/config paths to sandbox directories. By default, auth comes from whitelisted environment variables such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, and Kilo-related env vars. With `--auth session`, the runner copies only the known session credential file for the selected agent into a temporary directory, mounts that temporary copy into the sandbox, and deletes it after the run. Codex session auth stages `~/.codex/auth.json`. Claude session auth stages `~/.claude/.credentials.json`. Kilo session auth stages `~/.local/share/kilo/auth.json` and optional `~/.config/kilo/kilo.jsonc`.
@@ -67,10 +107,28 @@ For each output, provide the reviewer:
 
 Use `harness/prompts/reviewer-run.md` when asking an agent to review. Human review can use the same packet.
 
-Use the helper so outputs and sidecars are named consistently. For the default Kilo-only eval path, use a Kilo reviewer:
+Use the helper so outputs and sidecars are named consistently. For the default Kilo-only eval path, use a Kilo reviewer. Use Codex and Claude reviewers when checking judge agreement:
 
 ```bash
 harness/bin/review-output.sh --topic car-parking-system --output harness/runs/<label>.md --label <label> --reviewer kilo --model kilo/z-ai/glm-5.2
+harness/bin/review-output.sh --topic car-parking-system --output harness/runs/<label>.md --label <label>-codex --reviewer codex
+harness/bin/review-output.sh --topic car-parking-system --output harness/runs/<label>.md --label <label>-claude --reviewer claude
+```
+
+Reviewer outputs must start with the `REVIEW_RESULT` block requested by `harness/prompts/reviewer-run.md`. This allows calibration scripts to check final scores and caps mechanically.
+
+## Calibrate
+
+Run reviewer calibration before trusting a new reviewer model, reviewer prompt, or rubric change:
+
+```bash
+harness/bin/review-calibration.sh --reviewer kilo --model kilo/z-ai/glm-5.2
+```
+
+Calibration fixtures live under `harness/calibration/fixtures/`, with expectations in `harness/calibration/expected.tsv`. They include known cap traps such as no recognizable Plan, Task execution after Plan, generic checklist Plans, unrendered use-now artifacts, and one strong positive control. To check a saved review directly:
+
+```bash
+harness/bin/check-review-calibration.sh --fixture no-plan --review harness/runs/calibration-no-plan.review-kilo.md
 ```
 
 ## Compare
@@ -83,6 +141,7 @@ Compare Codex, Claude, and Kilo on:
 - Places where the agent should have returned upward because Plan details broke an Approach assumption.
 - Differences in artifact set fitness, especially use-now/deferred/upstream decisions, depth stops, derive/match hints, diagrams, matrices, and verification plans.
 - Kilo free-model spread: which free models complete, which time out, and whether low-cost/free models systematically miss the same layer-contract expectations.
+- Cross-suite failure patterns from `harness/topic-suites.md`, especially source-of-truth, authority, rule/quantity, integration, recovery, and rollout probes.
 
 When a failure appears in both agents, revise the skill. When a failure appears in one agent only, keep the output as evidence but avoid overfitting the skill unless the failure repeats on another topic.
 

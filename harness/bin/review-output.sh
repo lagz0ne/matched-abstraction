@@ -7,7 +7,8 @@ Usage: harness/bin/review-output.sh --topic <topic> --output <output.md> [option
 
 Options:
   --label <label>            Output label. Defaults to the output basename.
-  --reviewer codex|kilo      Reviewer backend. Default: codex.
+  --reviewer codex|claude|kilo
+                            Reviewer backend. Default: codex.
   --model <model>            Reviewer model. Used by the selected backend.
 
 Runs a reviewer pass over one generated matched-abstraction output and writes
@@ -60,7 +61,7 @@ if [[ -z "$topic" || -z "$output" ]]; then
   exit 2
 fi
 
-if [[ "$reviewer" != "codex" && "$reviewer" != "kilo" ]]; then
+if [[ "$reviewer" != "codex" && "$reviewer" != "claude" && "$reviewer" != "kilo" ]]; then
   echo "Unsupported reviewer: $reviewer" >&2
   exit 2
 fi
@@ -89,6 +90,9 @@ fi
 case "$reviewer" in
   codex)
     need codex
+    ;;
+  claude)
+    need claude
     ;;
   kilo)
     need kilo
@@ -143,6 +147,20 @@ case "$reviewer" in
     if [[ ! -s "$review_file" ]]; then
       cp "$stdout_file" "$review_file"
     fi
+    ;;
+  claude)
+    claude_args=(--print
+      --safe-mode
+      --disable-slash-commands
+      --setting-sources ""
+      --no-session-persistence
+      --permission-mode dontAsk
+      --tools ""
+      --output-format text
+    )
+    [[ -n "$model" ]] && claude_args+=(--model "$model")
+    claude "${claude_args[@]}" < "$prompt_file" > "$review_file" 2> "$stderr_file"
+    cp "$review_file" "$stdout_file"
     ;;
   kilo)
     kilo_args=(run
