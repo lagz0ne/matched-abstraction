@@ -31,6 +31,10 @@ Score each category from 0 to 5.
 
 Maximum score: 30.
 
+## Growth-Run Guidance
+
+For a growth run, judge the progression as well as the final stage. Reward adjacent stage changes, explicit complexity increments, artifact deltas tied to each stage, and success definitions that preserve prior decisions. Penalize growth runs that jump from a toy problem to an unrelated enterprise platform, repeat the same artifact set at every stage, or lack per-stage success criteria.
+
 ## Score Caps
 
 - Cap at 12 if the topic lacks a concrete software-development problem.
@@ -39,5 +43,6 @@ Maximum score: 30.
 - Cap at 20 if complexity cannot be graded from the topic.
 - Cap at 22 if fewer than two practical disciplines have meaningful work.
 - Cap at 24 if the topic is answerable but has no useful growth path.
+- Cap at 23 if a growth run lacks adjacent stage changes, per-stage artifact deltas, or definitions of success for complexity increments.
 
 Apply caps after category scoring. Do not reward keyword lists unless the topic gives enough context for controlled answers.

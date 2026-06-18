@@ -22,6 +22,7 @@ END_TOPIC_JUDGE_RESULT
 2. Score table with each rubric category, score, and one-sentence evidence.
 3. Complexity-grade rationale.
 4. Artifact-completion assessment: which required artifacts are practical, missing, overbroad, or too vague.
-5. Growth recommendation: one concrete change that would make the topic a better benchmark item.
+5. Growth-run assessment when applicable: whether stages are adjacent, complexity increments are measurable, artifact deltas are stage-specific, and success definitions preserve prior decisions.
+6. Growth recommendation: one concrete change that would make the topic a better benchmark item.
 
 Score the topic, not an imagined answer. If the topic is strong, say what must remain stable so it stays controlled.
