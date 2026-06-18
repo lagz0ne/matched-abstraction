@@ -14,10 +14,25 @@ Measure whether a matched-abstraction answer can grow complexity incrementally w
 | Stage | Complexity | Change prompt | New pressure | Practical artifact delta | Definition of success |
 | --- | --- | --- | --- | --- | --- |
 | 1. Single-user TODO | C1 | Plan a simple TODO web app with frontend and backend. | Basic CRUD, local validation, simple persistence. | Product brief slice, task CRUD flow, data/API contract, QA matrix. | A reviewer can see user goal, task states, backend/frontend boundary, and CRUD acceptance checks. |
-| 2. Cross-device realtime sync | C2 | Existing single-user TODO now syncs in realtime across a user's devices. | Event ordering, reconnect, stale UI, optimistic update, duplicate events. | Sync state flow, event/API contract, frontend state contract, realtime QA matrix. | Plan defines source of truth, client/server event flow, reconnect behavior, and tests for duplicate/out-of-order events. |
-| 3. Multi-user sharing | C3 | TODO lists can be shared with multiple users. | Identity, roles, invites, list membership, authorization, notifications. | Role matrix, sharing workflow, permission/API contract, migration note, QA matrix. | Plan defines who can view/edit/invite/remove, how existing single-user data migrates, and how unauthorized changes are rejected. |
-| 4. Collaboration depth and per-user theming | C4 | Multiple users edit shared lists while each user can keep personal theme preferences. | Conflict semantics, presence, per-user vs workspace settings, frontend architecture, accessibility. | Collaboration conflict matrix, frontend state/theming contract, settings precedence examples, refactor plan, UX/QA matrix. | Plan separates shared task truth from per-user UI truth, handles concurrent edits, and protects accessibility and theme persistence. |
-| 5. Production readiness | C5 | Make the collaborative TODO product production-ready. | Data migrations, backfills, observability, rollout, privacy/security, incident recovery, SLOs. | Migration/backfill plan, observability readiness checklist, rollout/rollback plan, support runbook slice, production QA matrix. | Plan defines readiness gates, rollback triggers, monitoring signals, migration safety, operational ownership, and support evidence. |
+| 2. Same-user device sync | C2 | Sync the same user's TODOs across two devices. | Server-owned task truth, subscription channel, optimistic UI. | Change intent gate, sync flow, event/API contract, frontend state contract. | Plan defines source of truth, event flow, and what stale clients should display. |
+| 3. Reconnect and replay | C2 | Make sync survive reconnects and duplicate/out-of-order events. | Idempotency, event cursor, replay, retry visibility. | Replay/reconnect state table, duplicate-event QA matrix. | Plan proves a client can recover without duplicating or losing tasks. |
+| 4. User ownership | C3 | Add authenticated users and make TODOs owned by a user. | Identity, user-owned data, access denial, account lifecycle. | Ownership model, auth/API contract, migration note. | Existing single-user data has an owner, and unauthorized access is rejected. |
+| 5. Shared list membership | C3 | Let a user invite another user to a list. | Membership, invite states, owner/editor/viewer roles. | Role matrix, invite workflow, permission QA matrix. | Plan defines who can view, edit, invite, remove, and audit membership changes. |
+| 6. Concurrent shared edits | C4 | Multiple members edit the same list near-simultaneously. | Conflict semantics, activity history, notification ordering. | Conflict matrix, collaboration state flow, event ordering tests. | Plan names the accepted conflict policy and the evidence future Tasks must test. |
+| 7. Per-user theming | C4 | Add personal theme preferences without changing shared task truth. | Per-user UI state, theme precedence, accessibility, frontend refactor. | Theme precedence examples, frontend state/theming contract, accessibility QA slice. | Plan separates shared list data from personal UI preference and preserves accessibility. |
+| 8. Migration and refactor | C4 | Migrate from earlier single-user/single-theme assumptions. | Backfill, compatibility, data shape changes, refactor boundary. | Migration/backfill plan, refactor boundary map, rollback criteria. | Plan shows how old task/list/theme data moves safely and how regressions are detected. |
+| 9. Observability readiness | C4 | Make sync, sharing, and migrations observable before rollout. | Metrics, logs, traces, alert thresholds, support evidence. | Observability checklist, operational dashboard slice, support evidence contract. | Plan defines signals for sync lag, permission denials, migration errors, and theme failures. |
+| 10. Rollout and recovery | C5 | Launch the collaborative TODO product with rollback and recovery. | Readiness gates, staged rollout, incident recovery, customer support. | Rollout/rollback plan, incident recovery slice, production QA matrix. | Plan defines launch gates, rollback triggers, recovery owner, support evidence, and proof that sync replay, migration, or rollback cannot expose or overwrite another user's private task data. |
+
+## Change Intent Gate
+
+Before each stage, the answer should state:
+
+- Why this change is next.
+- Which earlier invariant must remain true.
+- Which new pressure is intentionally introduced.
+- Which tempting adjacent pressure is explicitly deferred.
+- What new artifact is required because of this change.
 
 ## Abstraction-Level Success Criteria
 

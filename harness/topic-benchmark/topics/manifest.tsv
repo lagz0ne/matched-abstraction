@@ -6,4 +6,4 @@ checkout-promo-code-rollout	PM;design;development;QA;operations	C4	PRD slice;che
 mobile-offline-draft-sync	PM;design;development;QA;support	C4	user workflow;offline state model;sync conflict contract;QA matrix;support runbook	offline conflicts;telemetry;recovery
 search-filter-redesign	PM;design;development;QA	C3	product brief;filter behavior inventory;analytics plan;API/query contract;QA matrix	relevance;accessibility;performance
 customer-data-export-deletion	PM;design;development;QA;support;compliance	C5	policy brief;request workflow;data inventory;deletion/export contract;QA matrix;support/compliance handoff	privacy;irreversible actions;reconciliation
-todo-web-app-complexity-growth	PM;design;development;QA;operations	C5	stage ladder;artifact delta matrix;abstraction success criteria;future task acceptance;observability readiness	incremental complexity;frontend depth;migrations
+todo-web-app-complexity-growth	PM;design;development;QA;operations	C5	change intent gate;stage ladder;artifact delta matrix;abstraction success criteria;future task acceptance;observability readiness	incremental complexity;frontend depth;migrations
