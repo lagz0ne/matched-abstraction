@@ -25,6 +25,8 @@ If a branch decision blocks the current layer, ask one branch-resolving question
 
 One layer owner handles one layer. Do not proceed downward while the current layer has unresolved branch decisions or missing review artifacts that could materially change the next layer.
 
+Plan handoff contracts must be explicit enough that future Task owners do not invent scope. For each Task-bound family, name at least the consumed inputs, produced outputs, acceptance or RED evidence, dependencies, and escalation trigger. Keep these at Plan depth: describe the contract and evidence, not file edits, commands, or implementation internals.
+
 ## Benchmark And Judge Loop
 
 Use the topic benchmark before changing the skill from eval results. A benchmark topic must represent practical software work and name an artifact contract that PM, design, development, QA, support, or operations teams would actually use. Grade topic difficulty with a complexity grade, then check whether Codex and Claude judges agree on the grade, artifact completion, and practical gaps.
@@ -70,8 +72,10 @@ Also check for central operability surfaces that often look "too detailed" but a
 - Lifecycle/truth-state matrix: state or quantity, meaning, owning authority, transition/evidence, mismatch signal.
 - Rule/quantity example matrix: competing rule, entitlement, reservation, price, or quantity case; expected precedence or calculation; evidence; downstream test.
 - Rollout/acceptance slice: rollout or integration surface, readiness evidence, rollback/escalation trigger, downstream Task family.
+- Frontend interaction-state contract: user-visible state, source of truth or signal, transition trigger, allowed UI behavior, accessibility or persistence note, downstream RED evidence.
+- Observability/readiness signal matrix: surface, representative signal, correlation or evidence key, redaction/privacy expectation, readiness or rollback trigger, downstream RED evidence.
 
-Use these when humans have different authority, manual correction changes truth, a central concept changes state over time, correctness depends on precedence or quantity math, or the prompt asks for later testing, integration, or rollout work. If the prompt explicitly asks for downstream rollout work, a thin rollout/acceptance slice belongs at Plan depth. If one of these surfaces is central but omitted, state why another rendered artifact already covers the same reasoning job.
+Use these when humans have different authority, manual correction changes truth, a central concept changes state over time, correctness depends on precedence or quantity math, user-visible frontend state is central, or the prompt asks for later testing, integration, rollout, support, or observable readiness work. If the prompt explicitly asks for downstream rollout work, a thin rollout/acceptance slice belongs at Plan depth. If the prompt explicitly names realtime, collaborative, optimistic, stale, conflict, or membership-gated UI behavior, a compact frontend interaction-state contract belongs at Plan depth; backend truth or reconciliation tables do not cover the same reasoning job unless they include user-visible state and downstream UI RED evidence. If the prompt explicitly names observability, monitoring, support evidence, readiness gates, rollback triggers, or recovery evidence, render a compact observability/readiness signal matrix at Plan depth; audit columns scattered through other matrices do not cover the same reasoning job unless they name representative signals, correlation or evidence keys, privacy/redaction expectations, and downstream RED evidence. If one of these surfaces is central but omitted, state why another rendered artifact already covers the same reasoning job.
 
 For rule/quantity surfaces, representative examples are part of the artifact. Do not satisfy this with vocabulary alone. Include at least one normal row and one conflict or exception row when later tests would need precedence, formula, or quantity-bucket meaning.
 

@@ -17,8 +17,8 @@ Important conditions:
 
 - The run must grow slowly. Each stage introduces one primary pressure, explains why that pressure is next, preserves prior invariants, and explicitly defers tempting adjacent pressures.
 - Frontend complexity should deepen practically: realtime UI state, collaborative state, and per-user theme precedence matter, but this should not become a full design-system rebuild.
-- Middle stages must address migration and refactor pressure when earlier single-user or system-theme assumptions break.
-- Later stages must address observable readiness, rollout, rollback, support evidence, and recovery from sync replay, migration, rollback, or invite-role failures that could expose or overwrite another user's private task data.
+- Middle stages must address migration and refactor pressure when earlier single-user, private-list, single-owner, or system-theme assumptions break. The Plan should make assumption breaks visible by stage instead of treating migration as one late cleanup. For each material assumption break, include the immediate compatibility path, backfill or check gate, and rollback evidence that future Tasks must satisfy.
+- Later stages must address observable readiness, rollout, rollback, support evidence, and recovery from sync replay, migration, rollback, or invite-role failures that could expose or overwrite another user's private task data. Observability readiness should name representative signals, correlation keys or evidence IDs, privacy/redaction expectations, and downstream RED evidence.
 - The operator needs a plan that can later produce implementation tasks, test work, migration/refactor work, observability work, and rollout work.
 
 Use matched abstraction and stop at Plan.

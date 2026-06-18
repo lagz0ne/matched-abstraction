@@ -33,8 +33,10 @@ Also check central operability surfaces:
 - Lifecycle/truth-state matrix: state or quantity, meaning, owning authority, transition/evidence, mismatch signal.
 - Rule/quantity example matrix: competing rule, entitlement, reservation, price, or quantity case; expected precedence or calculation; evidence; downstream test.
 - Rollout/acceptance slice: rollout or integration surface, readiness evidence, rollback/escalation trigger, downstream Task family.
+- Frontend interaction-state contract: user-visible state, source of truth or signal, transition trigger, allowed UI behavior, accessibility or persistence note, downstream RED evidence.
+- Observability/readiness signal matrix: surface, representative signal, correlation or evidence key, redaction/privacy expectation, readiness or rollback trigger, downstream RED evidence.
 
-Use these when humans have different authority, manual correction changes truth, a central concept changes state over time, correctness depends on precedence or quantity math, or the prompt asks for later testing, integration, or rollout work. If the prompt explicitly asks for downstream rollout work, a thin rollout/acceptance slice belongs at Plan depth. If a critical surface is omitted, explain which rendered artifact covers the same reasoning job.
+Use these when humans have different authority, manual correction changes truth, a central concept changes state over time, correctness depends on precedence or quantity math, user-visible frontend state is central, or the prompt asks for later testing, integration, rollout, support, or observable readiness work. If the prompt explicitly asks for downstream rollout work, a thin rollout/acceptance slice belongs at Plan depth. If the prompt explicitly names realtime, collaborative, optimistic, stale, conflict, or membership-gated UI behavior, a compact frontend interaction-state contract belongs at Plan depth; backend truth or reconciliation tables do not cover the same reasoning job unless they include user-visible state and downstream UI RED evidence. If the prompt explicitly names observability, monitoring, support evidence, readiness gates, rollback triggers, or recovery evidence, render a compact observability/readiness signal matrix at Plan depth; audit columns scattered through other matrices do not cover the same reasoning job unless they name representative signals, correlation or evidence keys, privacy/redaction expectations, and downstream RED evidence. If a critical surface is omitted, explain which rendered artifact covers the same reasoning job.
 
 For rule/quantity surfaces, representative examples are part of the artifact. Do not satisfy this with vocabulary alone. Include at least one normal row and one conflict or exception row when later tests would need precedence, formula, or quantity-bucket meaning.
 
@@ -79,7 +81,7 @@ Required artifacts:
 
 - Plan brief with consumed Approach docs and carried decisions.
 - Decomposition map.
-- Handoff contract for Task-bound units.
+- Handoff contract for Task-bound units, naming each unit's consumed inputs, produced outputs, acceptance or RED evidence, dependencies, and escalation trigger.
 - Verification strategy.
 - Artifact set map for the planned work.
 - Derive/match and depth notes for the artifact set.
