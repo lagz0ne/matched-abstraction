@@ -50,3 +50,18 @@ Each topic should name required artifacts that teams actually use:
 - Rollout, support, observability, or operational handoff only when the topic needs it.
 
 Avoid invented documents, theatrical diagrams, or exhaustive artifact lists. A topic is stronger when it names fewer artifacts with clearer completion criteria.
+
+## Growth Runs
+
+A growth run measures increasing complexity across one product lineage. Instead of comparing unrelated topics, it asks how the same practical system changes as new pressures are added.
+
+Use a growth run when you want to test whether an answer can preserve earlier intent while adding complexity. Each stage should state:
+
+- Starting product state.
+- New pressure being introduced.
+- Expected complexity grade.
+- Artifact delta from the prior stage.
+- Definition of success at Approach and Plan depth.
+- Future Task acceptance evidence that should be derivable, without producing implementation Tasks during the eval.
+
+Growth should stay adjacent. For example: simple TODO app -> realtime sync -> multi-user sharing -> collaboration edge cases and per-user theming -> production readiness with migrations, refactors, rollout, and observability. Do not jump from a toy app to an unrelated enterprise platform; the value is in measuring how the abstraction adapts as complexity accumulates.
